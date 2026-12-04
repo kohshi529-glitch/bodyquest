@@ -445,6 +445,17 @@ const EX = [
      {n:'アーチャー・ロウ',uni:1,h:'片側の腕で主に引き、反対の腕は伸ばして補助だけ。回数は片側あたり',w:1.5,lo:6,hi:12,u:'回',k:1,cap:6},
      {n:'片腕インバーテッドロウ',uni:1,h:'片腕だけで引く。体がねじれないように。片側あたり',w:2.0,lo:5,hi:10,u:'回',k:1,cap:0}]},
 
+ {id:'tr', nm:'上腕（裏）', ic:'🦾', part:'二の腕の裏（上腕三頭筋）', step:2, start:0,
+  L:[{n:'チェアディップ（膝曲げ）',h:'椅子の座面の縁に手をつき、膝を曲げて足を床に置く。肘を後ろに曲げてお尻を下ろし、肘が90度になったら押し上げる。肩をすくめない',w:0.9,lo:8,hi:15,u:'回',k:1,cap:10},
+     {n:'チェアディップ（脚伸ばし）',h:'脚を前に伸ばしてかかとを床につける。体重が腕に多くかかる。リュックを膝の上に乗せて荷重',w:1.1,lo:8,hi:15,u:'回',k:1,cap:10},
+     {n:'チェアディップ（足を台に乗せる）',h:'かかとを別の椅子に乗せて、さらに腕に体重をかける',w:1.3,lo:8,hi:15,u:'回',k:1,cap:10},
+     {n:'ダイヤモンド・プッシュアップ',h:'両手の親指と人差し指で三角形を作り、胸の真下に置いて腕立て。肘は体の横を後ろに引く',w:1.4,lo:8,hi:15,u:'回',k:1,cap:10}]},
+
+ {id:'bi', nm:'上腕（力こぶ）', ic:'✊', part:'力こぶ（上腕二頭筋）', step:2, start:4,
+  L:[{n:'リュックカール（両手）',h:'2Lペットボトルを入れたリュックの肩ひもを両手で持ち、肘を体の横に固定して巻き上げる。下ろしは2秒。反動を使わない',w:0.8,lo:8,hi:15,u:'回',k:1,cap:20},
+     {n:'リュックカール（下ろし4秒）',h:'同じ動きで、下ろしを4秒かける。伸びた位置での負荷が増える',w:1.0,lo:6,hi:12,u:'回',k:1,cap:20},
+     {n:'ボトル片手カール',h:'2Lペットボトル（またはリュック）を片手で持ってカール。左右それぞれ',uni:1,w:1.1,lo:8,hi:15,u:'回',k:1,cap:10}]},
+
  {id:'cr', nm:'体幹', ic:'🧱', part:'体幹（姿勢と腰の保護）', step:0, start:0,
   L:[{n:'ロールアウト（膝つき）',h:'膝をつき、タオルか雑巾の上に手を置いて床を前に滑らせる。腰が反る手前で戻る',w:1.0,lo:8,hi:15,u:'回',k:1,cap:0},
      {n:'ロールアウト（遠く・3秒静止）',h:'さらに遠くまで滑らせ、いちばん遠い位置で3秒止めて戻る',w:1.3,lo:6,hi:12,u:'回',k:1,cap:0},
@@ -501,11 +512,12 @@ const KEY='kintore_state';
 const CAL={ wcA:0.856, wcB:21.80, wcSD:0.66, ffmSD:0.61, bfSD:0.54, wSD:0.15, kcalPerKg:7200 };
 // 開始点（2026-11-21 再設計）：はしごはすべて本人の実力から起こし直したので、各L1から入る。
 // 荷重は推定。初回の1セット目で限界まで行けば、記録の確定で自動的に合わせ込まれる。
-const LV0=()=>({sq:0,pu:0,hh:0,ro:0,cr:0});
-const LD0=()=>({sq:0,pu:0,hh:0,ro:0,cr:0});   // 2026-11-21 本人決定：すべて無負荷から
+const LV0=()=>({sq:0,pu:0,hh:0,ro:0,tr:0,bi:0,cr:0});
+const LD0=()=>({sq:0,pu:0,hh:0,ro:0,tr:0,bi:4,cr:0});   // 2026-11-21 本人決定：すべて無負荷から
 // クエスト：本人の初期値（2026-11-21）をLv.1とし、全セット達成ごとに目標+1回。届かなかったところが上限の目安
 const Q0=()=>({sq:{lv:1,base:20,best:0,fail:null},pu:{lv:1,base:12,best:0,fail:null},
-               hh:{lv:1,base:10,best:0,fail:null},ro:{lv:1,base:6,best:0,fail:null},cr:{lv:1,base:10,best:0,fail:null}});
+               hh:{lv:1,base:10,best:0,fail:null},ro:{lv:1,base:6,best:0,fail:null},
+               tr:{lv:1,base:8,best:0,fail:null},bi:{lv:1,base:8,best:0,fail:null},cr:{lv:1,base:10,best:0,fail:null}});
 // 周径の初期値（2026-11-21 本人計測）。大腿は座位で測っている
 const G0=()=>({d:'2026-11-21',ul:32.5,ur:33.5,tl:47,tr:49});
 const D0=()=>({lv:LV0(),load:LD0(),q:Q0(),
@@ -516,7 +528,7 @@ const D0=()=>({lv:LV0(),load:LD0(),q:Q0(),
   // 赤字は幅で持つ：下＝直近28日の実績 304／上＝08-23からの全期間の実績 411（CALIPERの記録から算出、11-22時点）
   // adapt＝体重が1kg減るごとに1日の消費が減る量（kcal/日/kg）。帯を据え置く限り、赤字は少しずつ縮む
   // shLo/shHi＝体重の減少のうち、TANITAが「脂肪」と読む割合。本人のTANITA系列（09-12〜11-22、17回）の傾きの比 0.45〜0.48
-  model:{defLo:304,defHi:411,adapt:22,shLo:0.45,shHi:0.50},ver:9});
+  model:{defLo:304,defHi:411,adapt:22,shLo:0.45,shHi:0.50},ver:10});
 // 起点を作った条件統一TANITAの3回（CALIPERの記録）。アプリに入っていなければ入れておく
 const BIA0=[{d:'2026-11-15',w:73.2,bf:19.7,ffm:58.8,mus:55.8,vis:12,leg:101},
             {d:'2026-11-21',w:72.2,bf:18.8,ffm:58.6,mus:55.6,vis:11,leg:102},
@@ -554,6 +566,10 @@ function load(){
         m.ver=8; }
       // ver 9：TANITA・InBody・周径に日付欄。起点の3回のTANITAを入れる
       if((o.ver||0)<9){ seedBia(m); m.ver=9; }
+      // ver 10（2026-12-04）：腕の2種目（上腕の裏・力こぶ）を追加。これまでの記録はそのまま
+      if((o.ver||0)<10){ const q0=Q0(); m.q=m.q||{}; m.lv=m.lv||{}; m.load=m.load||{};
+        ['tr','bi'].forEach(id=>{ if(!m.q[id]) m.q[id]=q0[id]; if(m.lv[id]==null) m.lv[id]=0; if(m.load[id]==null) m.load[id]=LD0()[id]; });
+        m.ver=10; }
       if(!m.q) m.q=Q0();
       return m;} }
   catch(e){}
@@ -674,9 +690,9 @@ function renderToday(){
   EX.forEach(e=>{
     // 記録済みの日は「そのとき挑んだ目標」で表示し、確定後の目標を「次回」として示す
     const li = (rec && rec.lv && e.L[rec.lv[e.id]]) ? rec.lv[e.id] : S.lv[e.id];
-    const L = e.L[li], v=b.v[e.id], n=setsOf(e.id);
+    const n=setsOf(e.id), L = e.L[li], v=(b.v[e.id]||shapeV([],n,isUni(L)));
     const kg = (rec && rec.ld) ? (rec.ld[e.id]||0) : (S.load[e.id]||0);
-    const qq = (rec && rec.q) ? rec.q[e.id] : S.q[e.id];
+    const qq = (rec && rec.q && rec.q[e.id]) ? rec.q[e.id] : S.q[e.id];
     const t = qq.base + qq.lv - 1;
     const any=fl(v).some(x=>x>0);
     let nx=null;
@@ -700,10 +716,10 @@ function renderToday(){
     c.onclick=()=>openSheet(e.id);
     wrap.appendChild(c);
   });
-  const anyAll=EX.every(e=>fl(b.v[e.id]).some(x=>x>0));
+  const anyAll=EX.every(e=>fl(b.v[e.id]||[]).some(x=>x>0));
   document.getElementById('doneBox').style.display=(b.done?'block':'none');
   document.getElementById('btnUndo').style.display=(b.done?'block':'none');
-  if(b.done) document.getElementById('dScore').textContent=Math.round(EX.reduce((s,e)=>s+exScore(e.id,b.v[e.id],rec?rec.lv[e.id]:undefined,rec?(rec.ld||{})[e.id]:undefined),0));
+  if(b.done) document.getElementById('dScore').textContent=Math.round(EX.reduce((s,e)=>s+exScore(e.id,b.v[e.id]||[],rec?rec.lv[e.id]:undefined,rec?(rec.ld||{})[e.id]:undefined),0));
   if(anyAll && !b.done) finishDay();
   renderHead();
 }
@@ -734,7 +750,7 @@ function openSheet(id){
      '<b>全セットで目標に届いたら、次回は目標 +1回（クエスト Lv+1）。</b><br>'+
      '届かなかったら、同じ目標で再挑戦。そのときの最高回数を<b>上限の目安</b>として残します。<br>'+
      (S.q[id].fail?'いまの上限の目安：<b>'+(S.q[id].fail.v?S.q[id].fail.v.map(fmtSet).join('・'):S.q[id].fail.mx)+'回</b>（'+S.q[id].fail.d+'、目標'+S.q[id].fail.t+'回）<br>':'')+
-     '<br>いまは無負荷で上限を測る段階です。'+
+     '<br>'+((S.load[id]||0)>0?'いまは荷重 '+S.load[id]+'kg で上限を測る段階です。':'いまは無負荷で上限を測る段階です。')+
      (L.cap>0?'上限が分かったら、荷重（2Lペットボトル＝2kg）を足す使い方もできます。':'')+
      '</div>'+
      '<button class="btn p" style="margin-top:14px" id="shOK">記録する</button>'+
@@ -1166,6 +1182,8 @@ function renderSet(){
   h+='<div class="note" style="margin-top:10px">'+
      '<b>クエストの初期値（2026-11-21 本人申告）＝Lv.1</b>：ブルガリアン20回／デフィシット・プッシュアップ12回／'+
      'ヒップヒンジ10回／インバーテッドロウ6回／ロールアウト10回。すべて無負荷。<br>'+
+     '<b>腕の2種目（2026-12-04追加）</b>：上腕の裏（チェアディップ）・力こぶ（リュックカール、荷重4kgから）は、仮の初期値8回から。'+
+     '初回に目標より多くできたら、左の「Lv」を上げて目標回数を合わせてください。<br>'+
      '全セットで目標に届くたびに目標+1回。届かなかったところが上限の目安になります。<br>'+
      '左はクエストのレベル（目標回数）、右は種目（はしごの段）です。種目を変えるとクエストはそのまま続きます。</div>';
   const box=document.getElementById('lvEdit'); box.innerHTML=h;
